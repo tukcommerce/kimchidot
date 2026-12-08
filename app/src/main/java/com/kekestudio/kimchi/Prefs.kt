@@ -78,4 +78,18 @@ object Prefs {
         sp(this).edit().remove("oa_access").remove("oa_refresh").remove("oa_id")
             .remove("oa_client").remove("oa_exp").remove("oa_email").apply()
     }
+
+    // ---- [VVF 포크] 창고 WMS 연결(tools/wms/WmsApi) : 서버 주소는 평문, 토큰은 금고 ----
+    var Context.wmsUrl: String get() = s("wms_url"); set(v) = put("wms_url", v)
+    var Context.wmsAccessToken: String get() = secret("wms_access"); set(v) = setSecret("wms_access", v)
+    var Context.wmsRefreshToken: String get() = secret("wms_refresh"); set(v) = setSecret("wms_refresh", v)
+    var Context.wmsExpiresAt: Long
+        get() = sp(this).getLong("wms_exp", 0L)
+        set(v) { sp(this).edit().putLong("wms_exp", v).apply() }
+    /** 로그인 응답의 user(id·email·role·warehouse_id·warehouse_name) JSON */
+    var Context.wmsUserJson: String get() = s("wms_user", "{}"); set(v) = put("wms_user", v)
+    fun Context.clearWms() {
+        listOf("wms_access", "wms_refresh").forEach { SecureBox.put(this, it, "") }
+        sp(this).edit().remove("wms_access").remove("wms_refresh").remove("wms_exp").remove("wms_user").apply()
+    }
 }

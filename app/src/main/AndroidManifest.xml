@@ -103,6 +103,7 @@
         <activity android:name=".SettingsActivity" android:exported="false" />
         <activity android:name=".AiTelActivity" android:exported="false" />
         <activity android:name=".AiModelActivity" android:exported="false" />
+        <activity android:name=".tools.wms.WmsLoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".AiTelLinkActivity" android:exported="false" />
         <activity android:name=".OnboardingActivity" android:exported="false" />
         <activity android:name=".TasteActivity" android:exported="false" />

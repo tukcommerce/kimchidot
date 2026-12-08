@@ -73,7 +73,7 @@ object ToolRegistry {
         com.kekestudio.kimchi.tools.schedule.ScheduleTaskTool(),
         com.kekestudio.kimchi.tools.youtube.YoutubeVideosTool(),
         com.kekestudio.kimchi.tools.youtube.MyVideoDownloadTool(),
-        com.kekestudio.kimchi.tools.youtube.VideoDownloadTool(),
+        // [VVF 포크] VideoDownloadTool(video_download) 은 GPL 구현을 뺀 뒤 늘 꺼진 스텁이라 등록하지 않는다(도구 128개 한도 자리를 wms_lookup 에 준다)
         com.kekestudio.kimchi.tools.cards.ShowVideosTool(),
         com.kekestudio.kimchi.tools.youtube.YoutubeTranscriptTool(),
         com.kekestudio.kimchi.tools.cards.ShowReviewsTool(),
@@ -136,10 +136,12 @@ object ToolRegistry {
         com.kekestudio.kimchi.tools.tax.HometaxTool(),
         com.kekestudio.kimchi.tools.data.DataLookupTool(),
         com.kekestudio.kimchi.tools.idol.IdolInfoTool(),
+        // [VVF 포크] 창고 WMS 조회(2단계, 도구 하나에 kind). 쓰기(입고·피킹·출고 확정)는 3단계 wms_action. 도구 수 128 한도 주의(ToolSchemaTest)
+        com.kekestudio.kimchi.tools.wms.WmsLookupTool(),
     )
     /** Google Play 스토어판에서 빼는 도구(문자 읽기·보내기, 남의 유튜브 영상 받기). 이유는 docs/store/PLAY-POLICY.md */
     val STORE_OFF = setOf("video_download")
-    private val active: List<AgentTool> = all.filter { it.name !in STORE_OFF }   // [VVF 포크] video_download 는 GPL 구현을 뺐으므로 어느 빌드에서도 뺀다
+    private val active: List<AgentTool> = all.filter { it.name !in STORE_OFF }   // [VVF 포크] video_download 는 등록 자체를 안 하므로 지금은 거르는 것이 없다(스토어판 규칙 자리만 남김)
     private val byName = active.associateBy { it.name }
 
     /** 한 번에 보내는 도구는 128개까지(OpenAI 한도). 129개라서 언어에 따라 쓸모없는 하나를 뺀다:

@@ -90,7 +90,7 @@
 |---|---|---|---|
 | 0. 포크 정리 **(2026-12-09 완료, 브랜치 `wms-agent`)** | applicationId `com.visionventory.wmsagent`(네임스페이스는 유지), 앱 이름 "VVF WMS 에이전트", 자동 업데이트(gimchi.app)·설치 권한 제거, 원저자 서버(relay/kskill/data.gimchi.app) 주소를 `Hosts.kt` ← `local.properties`(`wms.relayUrl/kskillUrl/dataUrl/siteUrl/supportEmail`, 기본 빈칸=기능 꺼짐)로 치환, NewPipe(GPL) 제거(스텁만), NOTICE에 포크 고지 | kimchidot | 빌드 성공 + 코드에 gimchi.app 호출 0건 (남은 일: 런처 아이콘·로고 교체 — 원저작자 상표) |
 | 1. 서버 API | `/api/agent/*` 9개 + 커머스 OS 2개(`orders/sync`, `shipments/label`) + `agent_audit` 테이블 + 재고 가감 규칙 문서 | visionventory-wms | 각 엔드포인트 테스트(인증 실패/타 창고 차단/정상) 통과 |
-| 2. 읽기 도구 | 1·2·3·5·8·9 (읽기만) + ToolRouter 그룹 + AgentPrompt WMS 블록 | kimchidot | 단위 테스트 + 폰에서 5개 시나리오 |
+| 2. 읽기 도구 **(2026-12-09 앱 쪽 구현, 서버 1단계 완료 뒤 폰 검증)** | 1·3·5·8·9 를 도구 하나 `wms_lookup`(kind=stock·asns·picks·alerts·report·me)로 묶음(AI 에 보낼 수 있는 도구가 128개까지라 갈래마다 도구를 못 만듦) + `tools/wms/WmsApi.kt`(토큰 보관·갱신, `/api/agent/auth/login·refresh` 사용) + 설정 > WMS 연결 화면 + ToolRouter 그룹 + AgentPrompt 블록. 2번 바코드 스캔은 보류 | kimchidot | 단위 테스트 + 폰에서 5개 시나리오 |
 | 3. 쓰기 도구 | 4·6·7 + 확인 카드 | kimchidot | 웹 화면 숫자와 일치 확인 |
 | 4. 현장 검증 | 작업자 1~2명, 1주 | VVF 창고 | 오류 로그·피드백 반영 |
 

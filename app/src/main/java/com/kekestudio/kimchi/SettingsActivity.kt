@@ -131,6 +131,12 @@ class SettingsActivity : AppCompatActivity() {
         box.addView(text("AI", 14f, c(R.color.sub), true), gap().apply { topMargin = dp(24) })
         box.addView(pill(tr(R.string.s_ai_open), c(R.color.card), c(R.color.ink)) { startActivity(android.content.Intent(this, AiModelActivity::class.java)) }, gap())
 
+        // [VVF 포크] 창고 WMS 서버 연결(주소·계정 로그인)은 따로 화면(tools/wms/WmsLoginActivity)
+        box.addView(text("창고 WMS", 14f, c(R.color.sub), true), gap().apply { topMargin = dp(24) })
+        box.addView(pill("WMS 연결 · " + (if (com.kekestudio.kimchi.tools.wms.WmsApi.connected(this)) com.kekestudio.kimchi.tools.wms.WmsApi.userLine(this).ifEmpty { "연결됨" } else "연결 안 됨"), c(R.color.card), c(R.color.ink)) {
+            startActivity(android.content.Intent(this, com.kekestudio.kimchi.tools.wms.WmsLoginActivity::class.java))
+        }, gap())
+
         if (!BuildConfig.STORE) box.addView(pill("기본 전화 앱 · 번호 입력", c(R.color.card), c(R.color.ink)) {
             startActivity(android.content.Intent().setClassName(this, "com.kekestudio.kimchi.DialActivity"))
         }, gap())
