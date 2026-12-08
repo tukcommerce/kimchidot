@@ -15,7 +15,8 @@ import java.util.concurrent.TimeUnit
  * ① 김치 데이터 서버(data.gimchi.app, 키는 서버 secret) ② 설정에 사용자가 넣은 TMDB·KOBIS 키
  */
 object MovieApi {
-    private const val SERVER = "https://data.gimchi.app/movie"
+    /** [VVF 포크] 데이터 서버 주소는 Hosts.DATA(기본 빈칸 → ② 사용자 키만 쓴다) */
+    private val SERVER: String get() = com.kekestudio.kimchi.Hosts.DATA + "/movie"
     private val http = OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build()
     private val quick = OkHttpClient.Builder().callTimeout(5, TimeUnit.SECONDS).build()
     /** 서버 주소가 없거나(404) 실패한 뒤 10분은 그 주소를 건너뛴다(한도 아끼기 429 포함) */
@@ -35,6 +36,7 @@ object MovieApi {
     }.getOrNull()
 
     private fun server(path: String, q: Map<String, String>): String? {
+        if (com.kekestudio.kimchi.Hosts.DATA.isEmpty()) return null
         if (System.currentTimeMillis() < (serverDownUntil[path] ?: 0L)) return null
         val u = "$SERVER$path".toHttpUrl().newBuilder().apply { q.forEach { (k, v) -> addQueryParameter(k, v) } }.build()
         // 데이터 서버 인증: data_lookup 과 같은 HMAC 서명 v2

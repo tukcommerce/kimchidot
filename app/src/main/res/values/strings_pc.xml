@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PC 웹 화면(gimchi.app/pc) 연결 -->
+<!-- PC 웹 화면(site/ 의 /pc, 주소는 Hosts.SITE) 연결 -->
 <resources>
     <string name="pc_title">PC에서 쓰기</string>
-    <string name="pc_lead">PC 브라우저에서 gimchi.app/pc 를 열고 화면의 QR을 찍어 주세요. PC에서 보낸 부탁을 이 폰의 김치닷이 해 드려요.</string>
+    <string name="pc_lead">PC 브라우저에서 관리자가 알려 준 PC 화면 주소를 열고 화면의 QR을 찍어 주세요. PC에서 보낸 부탁을 이 폰의 김치닷이 해 드려요.</string>
     <string name="pc_scan">QR 찍기</string>
     <string name="pc_scan_hint">PC 화면의 QR을 화면 가운데에 맞춰 주세요</string>
     <string name="pc_none">연결한 PC가 없어요</string>

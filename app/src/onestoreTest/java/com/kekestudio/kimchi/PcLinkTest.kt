@@ -21,11 +21,16 @@ class PcLinkTest {
     private fun out(o: JSONObject) = inst.sendStatus(0, Bundle().apply { putString("result64", Base64.encodeToString(o.toString().toByteArray(), Base64.NO_WRAP)) })
 
     @Test fun parse() {
-        assertEquals("ABCD2345" to "abcdefghijklmnop", PcLink.parse("https://gimchi.app/pc/?c=ABCD2345&p=abcdefghijklmnop"))
+        // [VVF 포크] https 주소는 Hosts.SITE 의 호스트일 때만 받는다(비어 있으면 앱 링크만). 원저자 주소(gimchi.app)는 더 이상 받지 않는다
+        val site = Hosts.SITE
+        if (site.isNotEmpty()) {
+            assertEquals("ABCD2345" to "abcdefghijklmnop", PcLink.parse("$site/pc/?c=ABCD2345&p=abcdefghijklmnop"))
+            assertNull(PcLink.parse("$site/pc/?c=ABCD2345"))
+            assertNull(PcLink.parse("$site/download/?c=ABCD2345&p=abcdefghijklmnop"))
+        }
         assertEquals("ABCD2345" to "abcdefghijklmnop", PcLink.parse("kimchidot://pc?c=abcd2345&p=abcdefghijklmnop"))
         assertNull(PcLink.parse("https://evil.example/pc/?c=ABCD2345&p=abcdefghijklmnop"))
-        assertNull(PcLink.parse("https://gimchi.app/pc/?c=ABCD2345"))
-        assertNull(PcLink.parse("https://gimchi.app/download/?c=ABCD2345&p=abcdefghijklmnop"))
+        assertNull(PcLink.parse("https://gimchi.app/pc/?c=ABCD2345&p=abcdefghijklmnop"))
     }
 
     @Test fun link() {

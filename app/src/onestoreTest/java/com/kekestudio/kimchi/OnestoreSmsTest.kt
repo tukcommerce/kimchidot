@@ -24,7 +24,7 @@ class OnestoreSmsTest {
     private fun granted(p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 
     @Test fun a_buildFlags() {
-        assertEquals("com.kekestudio.kimchi.one", ctx.packageName)
+        assertEquals("com.visionventory.wmsagent.one", ctx.packageName)
         assertTrue(BuildConfig.STORE); assertFalse(BuildConfig.SMS_NEEDS_ASSISTANT); assertTrue(BuildConfig.ACCESS_NOTICE)
         Log.i("OneSms", "isAssistant=${Sms.isAssistant(ctx)} allowed=${Sms.allowed(ctx)}")
         assertTrue("기본 어시스턴트가 아니어도 문자가 허용돼야 함", Sms.allowed(ctx))

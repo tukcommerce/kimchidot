@@ -53,10 +53,11 @@ class YtDownloadTest {
         assertEquals(YtLink.OFF_MESSAGE, VideoDownloadTool().gate("https://youtu.be/dQw4w9WgXcQ"))
     }
 
-    @Test fun switchOnDebug() {
-        assertTrue("디버그 빌드는 켜져 있어야 함", BuildConfig.YT_DOWNLOAD)
+    /** [VVF 포크] GPL 구현을 뺐으므로 어느 빌드에서도 꺼져 있고, override 로도 켜지지 않는다 */
+    @Test fun alwaysOff() {
+        assertFalse(YtDownload.enabled)
         YtDownload.override = true
-        assertNull(VideoDownloadTool().gate("https://youtu.be/dQw4w9WgXcQ"))
-        assertNotNull(VideoDownloadTool().gate("https://naver.com"))
+        assertFalse(YtDownload.enabled)
+        assertEquals(YtLink.OFF_MESSAGE, VideoDownloadTool().gate("https://youtu.be/dQw4w9WgXcQ"))
     }
 }

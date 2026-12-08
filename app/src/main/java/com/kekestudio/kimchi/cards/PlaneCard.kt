@@ -105,7 +105,7 @@ class PlaneCard(private val h: CardHost) : CardRenderer {
         val web = WebView(this).apply {
             webViewClient = com.kekestudio.kimchi.Browser.previewClient()
             settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-            loadDataWithBaseURL("https://kimchi.kekestudio.app/plane", PlaneMap.html(p, false), "text/html", "utf-8", null)
+            loadDataWithBaseURL("https://wms.visionventory.com/plane", PlaneMap.html(p, false), "text/html", "utf-8", null)
         }
         frame.addView(web, FrameLayout.LayoutParams(MATCH, dp(240)))
         frame.addView(View(this).apply {
@@ -158,7 +158,7 @@ class PlaneMapActivity : AppCompatActivity() {
         web = WebView(this).apply {
             webViewClient = com.kekestudio.kimchi.Browser.previewClient()
             settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-            loadDataWithBaseURL("https://kimchi.kekestudio.app/plane", PlaneMap.html(p, true), "text/html", "utf-8", null) }
+            loadDataWithBaseURL("https://wms.visionventory.com/plane", PlaneMap.html(p, true), "text/html", "utf-8", null) }
         root.addView(web, FrameLayout.LayoutParams(MATCH, MATCH))
         val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = round(0xF2FFFFFF.toInt(), dp(18).toFloat()); setPadding(dp(14), dp(12), dp(14), dp(12)) }
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }

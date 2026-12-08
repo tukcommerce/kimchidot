@@ -35,8 +35,8 @@ class KSkillTool : AgentTool {
     }.getOrDefault(emptyList())
 
     companion object {
-        /** 한국형 스킬 중계 서버(kimchi/kskill-api). 원본의 k-skill-proxy.nomadamas.org 는 쓰지 않는다 */
-        const val OUR = "https://kskill.gimchi.app"
+        /** 한국형 스킬 중계 서버(kskill-api/). [VVF 포크] 주소는 Hosts.KSKILL(기본 빈칸 → k_skill get 꺼짐). 원본의 k-skill-proxy.nomadamas.org 는 쓰지 않는다 */
+        val OUR: String get() = com.kekestudio.kimchi.Hosts.KSKILL
         /** AI 가 옛 주소를 써도 우리 서버로 바꿔 부른다 */
         /** 서명에 쓸 "경로?쿼리": 실제 요청과 같은 %-인코딩 모양 */
         fun signPath(url: String): String = runCatching { url.toHttpUrl().let { h -> h.encodedPath + (h.encodedQuery?.let { "?$it" } ?: "") } }.getOrDefault(url.removePrefix(OUR))
@@ -70,7 +70,7 @@ class KSkillTool : AgentTool {
             else runCatching { env.ctx.assets.open("kskill/$n.md").bufferedReader().readText() }.getOrNull()
                 ?.let { it.take(9000) + if (it.length > 9000) "\n…(뒤는 생략)" else "" } ?: "그런 스킬 없음. action=find 로 찾을 것"
         }
-        "get" -> {
+        "get" -> if (OUR.isEmpty()) com.kekestudio.kimchi.Hosts.OFF else {   // [VVF 포크] 중계 서버 미설정이면 꺼짐
             val u = Katec.fixOpinetUrl(ours(a.optString("url").trim()))   // 오피넷 반경 조회는 KATEC 좌표만 받는다(위도·경도로 부르면 400)
             kakaoByBrowser(u) ?: if (!u.startsWith("https://")) "https 주소만" else runCatching {
                 val rb = Request.Builder().url(u).header("Accept", "application/json, text/plain, */*")

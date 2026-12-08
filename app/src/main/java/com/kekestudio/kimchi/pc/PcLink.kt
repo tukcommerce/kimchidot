@@ -56,10 +56,11 @@ object PcLink {
     }
     fun isPc(ctx: Context, id: String) = id.isNotEmpty() && list(ctx).any { it.id == id }
 
-    /** QR 글 → (초대 코드, PC 아이디). 주소(https://gimchi.app/pc/?c=…&p=…)와 앱 링크(kimchidot://pc?…) 둘 다 */
+    /** QR 글 → (초대 코드, PC 아이디). 주소(https://<Hosts.SITE 호스트>/pc/?c=…&p=…)와 앱 링크(kimchidot://pc?…) 둘 다. [VVF 포크] 홈페이지 주소가 비었으면 앱 링크만 */
     fun parse(raw: String): Pair<String, String>? {
         val u = runCatching { Uri.parse(raw.trim()) }.getOrNull() ?: return null
-        val ok = (u.scheme == "https" && u.host == "gimchi.app" && u.path.orEmpty().trimEnd('/') == "/pc") || (u.scheme == "kimchidot" && u.host == "pc")
+        val siteHost = com.kekestudio.kimchi.Hosts.host(com.kekestudio.kimchi.Hosts.SITE)
+        val ok = (u.scheme == "https" && siteHost.isNotEmpty() && u.host == siteHost && u.path.orEmpty().trimEnd('/') == "/pc") || (u.scheme == "kimchidot" && u.host == "pc")
         if (!ok) return null
         val c = u.getQueryParameter("c").orEmpty().uppercase().filter { it.isLetterOrDigit() }
         val p = u.getQueryParameter("p").orEmpty()

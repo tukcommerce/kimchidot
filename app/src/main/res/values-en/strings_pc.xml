@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PC 웹 화면(gimchi.app/pc) 연결 -->
+<!-- PC 웹 화면(site/ 의 /pc, 주소는 Hosts.SITE) 연결 -->
 <resources>
     <string name="pc_title">Use on PC</string>
-    <string name="pc_lead">Open gimchi.app/pc in your PC browser and scan the QR on the screen. Kimchi Dot on this phone does what you ask from the PC.</string>
+    <string name="pc_lead">Open the PC page address your administrator gave you and scan the QR on the screen. Kimchi Dot on this phone does what you ask from the PC.</string>
     <string name="pc_scan">Scan QR</string>
     <string name="pc_scan_hint">Center the QR from your PC screen</string>
     <string name="pc_none">No PC connected</string>

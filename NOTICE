@@ -10,3 +10,13 @@ This product includes third-party software:
 
 The names "김치닷", "Kimchi Dot" and the logo are trademarks of TENMILES Inc.
 The license does not grant permission to use them for a modified version.
+
+----------------------------------------------------------------------
+Modified version: "VVF WMS Agent" (applicationId com.visionventory.wmsagent)
+Copyright 2026 VisionVentory. Modifications licensed under Apache License 2.0.
+
+This is an independent fork of Kimchi Dot and is not affiliated with or
+endorsed by TENMILES Inc. Removed from the original: self-update via
+gimchi.app, calls to the original author's servers (relay/kskill/data at
+gimchi.app, kimchi.kekestudio.app), and the GPLv3 NewPipeExtractor-based
+YouTube download. The original app name and logo are not used.

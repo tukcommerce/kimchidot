@@ -86,7 +86,8 @@ object GasNearby {
     }
 
     private fun fetch(env: ToolEnv, x: Double, y: Double, radius: Int, code: String): List<JSONObject> {
-        val url = "https://kskill.gimchi.app/v1/opinet/around?x=%.1f&y=%.1f&radius=%d&prodcd=%s&sort=1".format(java.util.Locale.US, x, y, radius, code)
+        if (com.kekestudio.kimchi.tools.kskill.KSkillTool.OUR.isEmpty()) return emptyList()   // [VVF 포크] 중계 서버 미설정
+        val url = com.kekestudio.kimchi.tools.kskill.KSkillTool.OUR + "/v1/opinet/around?x=%.1f&y=%.1f&radius=%d&prodcd=%s&sort=1".format(java.util.Locale.US, x, y, radius, code)
         val out = runCatching { ToolRegistry.run(env, "k_skill", JSONObject().put("action", "get").put("url", url)) }.getOrDefault("")
         if (!out.startsWith("HTTP 200")) return emptyList()
         val oil = runCatching { JSONObject(out.substringAfter("\n")).optJSONObject("RESULT")?.optJSONArray("OIL") }.getOrNull() ?: return emptyList()

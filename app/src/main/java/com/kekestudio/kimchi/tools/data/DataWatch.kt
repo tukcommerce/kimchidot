@@ -173,7 +173,7 @@ object DataWatch {
                     next?.let { "다음 ${DataFormat.kst(it.optLong("start"))} ${it.optString("home")} vs ${it.optString("away")}" }).joinToString(", ").ifBlank { "가까운 경기 없음" }
             }.getOrNull() }.joinToString(" · ")).append("\n")
         }
-        return sb.toString() + "(출처: 김치 데이터 서버 data.gimchi.app)"
+        return sb.toString() + "(출처: 데이터 서버)"
     }
 
     private const val NAME = "kimchi-data-watch"

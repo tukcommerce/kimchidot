@@ -77,7 +77,7 @@ class ArriveTool : AgentTool {
         fun save(ctx: Context, a: JSONArray) = ctx.getSharedPreferences("kimchi_prefs", Context.MODE_PRIVATE).edit().putString("arrive_alerts", a.toString()).apply()
 
         /** 주소·곳 이름 → 좌표(우리 중계 서버의 카카오 주소 찾기). 보내는 것은 주소 글자뿐 */
-        fun geocode(q: String): Pair<Double, Double>? = runCatching {
+        fun geocode(q: String): Pair<Double, Double>? = if (KSkillTool.OUR.isEmpty()) null else runCatching {   // [VVF 포크] 중계 서버 미설정이면 못 찾는다
             val pq = "/v1/kakao-local/geocode?query=" + URLEncoder.encode(q, "UTF-8").replace("+", "%20")
             val rb = Request.Builder().url(KSkillTool.OUR + pq); KimchiData.authHeaders(pq).forEach { (k, v) -> rb.header(k, v) }
             http.newCall(rb.build()).execute().use { r -> parse(r.body?.string().orEmpty()) }

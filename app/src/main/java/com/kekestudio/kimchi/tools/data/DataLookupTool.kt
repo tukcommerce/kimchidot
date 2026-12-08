@@ -16,9 +16,9 @@ import java.util.concurrent.TimeUnit
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
-/** 김치 공개 데이터 서버(data.gimchi.app, kimchi/data/) 읽기. 공개 데이터만 오가고 질문 원문은 보내지 않는다(검색어 한두 단어만) */
+/** 공개 데이터 서버(data/) 읽기. 공개 데이터만 오가고 질문 원문은 보내지 않는다(검색어 한두 단어만). [VVF 포크] 주소는 Hosts.DATA(기본 빈칸 → data_lookup 꺼짐) */
 object KimchiData {
-    const val BASE = "https://data.gimchi.app"
+    val BASE: String get() = com.kekestudio.kimchi.Hosts.DATA
     private val http = OkHttpClient.Builder().callTimeout(12, TimeUnit.SECONDS).build()
 
     /** 서명 v2: HMAC-SHA256(key, "v2\n" + ts + "\n" + nonce + "\n" + dev + "\n" + 경로?쿼리). 서버 kimchi/data authed() 와 같아야 한다 */
@@ -51,6 +51,7 @@ object KimchiData {
     }
 
     fun get(kind: String, params: Map<String, String>, key: String = com.kekestudio.kimchi.BuildConfig.DATA_KEY): JSONObject {
+        if (BASE.isEmpty()) throw IllegalStateException(com.kekestudio.kimchi.Hosts.OFF)
         if (key.isBlank()) throw IllegalStateException("데이터 서버 키 없음(이 빌드는 data_lookup 을 못 씀)")
         val p = path(kind, params)
         val req = Request.Builder().url(BASE + p).apply { authHeaders(p, key).forEach { (k, v) -> header(k, v) } }.build()

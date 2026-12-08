@@ -66,7 +66,7 @@ fit(); setTimeout(fit,400); window.addEventListener('resize',fit);
         val web = WebView(this).apply {
             webViewClient = com.kekestudio.kimchi.Browser.previewClient()
             settings.javaScriptEnabled = true; settings.domStorageEnabled = true
-            if (hasLL) loadDataWithBaseURL("https://kimchi.kekestudio.app/map", leaflet(items, path), "text/html", "utf-8", null) else loadUrl(fallbackUrl)
+            if (hasLL) loadDataWithBaseURL("https://wms.visionventory.com/map", leaflet(items, path), "text/html", "utf-8", null) else loadUrl(fallbackUrl)
         }
         root.addView(web, FrameLayout.LayoutParams(MATCH, MATCH))
         root.addView(text("✕  " + tr(R.string.c_close), 15f, 0xFFFFFFFF.toInt(), true).apply {
@@ -86,7 +86,7 @@ fit(); setTimeout(fit,400); window.addEventListener('resize',fit);
             webViewClient = com.kekestudio.kimchi.Browser.previewClient()
             settings.javaScriptEnabled = true; settings.domStorageEnabled = true
             isVerticalScrollBarEnabled = false; isHorizontalScrollBarEnabled = false
-            if (hasLL) loadDataWithBaseURL("https://kimchi.kekestudio.app/map", leaflet(items, path), "text/html", "utf-8", null) else loadUrl(bigUrl)
+            if (hasLL) loadDataWithBaseURL("https://wms.visionventory.com/map", leaflet(items, path), "text/html", "utf-8", null) else loadUrl(bigUrl)
         }
         frame.addView(web, FrameLayout.LayoutParams(MATCH, dp(height)))
         val cover = View(this).apply {

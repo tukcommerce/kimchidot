@@ -33,8 +33,9 @@ import java.util.concurrent.TimeUnit
  * - 대화·기억·연결 정보는 그대로 남는다(같은 앱 위에 덮어 설치).
  */
 object SelfUpdate {
-    const val META = "https://gimchi.app/dl/meta.json"
-    const val APK = "https://gimchi.app/download/kimchidot.apk"
+    // [VVF 포크] 원저자 gimchi.app 이 아니라 Hosts.SITE(자체 홈페이지, 기본 빈칸)에서만 받는다. 빈칸이면 enabled=false
+    val META: String get() = Hosts.SITE.takeIf { it.isNotEmpty() }?.let { "$it/dl/meta.json" } ?: ""
+    val APK: String get() = Hosts.SITE.takeIf { it.isNotEmpty() }?.let { "$it/download/app.apk" } ?: ""
     private const val ACTION = "com.kekestudio.kimchi.SELF_UPDATE_RESULT"
     private val http by lazy { OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build() }
     private fun sp(ctx: Context) = ctx.getSharedPreferences("kimchi_prefs", Context.MODE_PRIVATE)
@@ -46,7 +47,7 @@ object SelfUpdate {
     /** 설치 확인 창을 띄워야 할 때(앱이 앞에 있으면 화면이 바로 띄운다) */
     @Volatile var pendingConfirm: Intent? = null
 
-    val enabled get() = BuildConfig.SELF_UPDATE
+    val enabled get() = BuildConfig.SELF_UPDATE && Hosts.SITE.isNotEmpty()
     fun auto(ctx: Context) = sp(ctx).getBoolean("self_update_auto", true)
     fun setAuto(ctx: Context, on: Boolean) { sp(ctx).edit().putBoolean("self_update_auto", on).apply() }
 
@@ -209,11 +210,11 @@ class SelfUpdatedReceiver : BroadcastReceiver() {
         SelfUpdate.schedule(ctx)
         // 자동 업데이트로 바뀐 것이면 완료 횟수에 더한다(버전 숫자만 보낸다. 손으로 다시 설치한 것은 세지 않는다)
         val sp = ctx.getSharedPreferences("kimchi_prefs", Context.MODE_PRIVATE)
-        if (sp.getInt("self_update_installing", 0) == BuildConfig.VERSION_CODE) {
+        if (sp.getInt("self_update_installing", 0) == BuildConfig.VERSION_CODE && Hosts.SITE.isNotEmpty()) {
             sp.edit().remove("self_update_installing").apply()
             val pending = goAsync()
             Thread {
-                runCatching { OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build().newCall(Request.Builder().url("https://gimchi.app/dl/done?to=" + BuildConfig.VERSION_NAME)
+                runCatching { OkHttpClient.Builder().callTimeout(15, TimeUnit.SECONDS).build().newCall(Request.Builder().url(Hosts.SITE + "/dl/done?to=" + BuildConfig.VERSION_NAME)
                     .post(okhttp3.RequestBody.create(null, ByteArray(0))).build()).execute().close() }
                 runCatching { pending.finish() }
             }.start()

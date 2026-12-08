@@ -42,7 +42,7 @@ object AiReport {
     }
 
     @Synchronized private fun flush(ctx: Context) {
-        if (BuildConfig.DATA_KEY.isBlank()) return
+        if (BuildConfig.DATA_KEY.isBlank() || com.kekestudio.kimchi.tools.data.KimchiData.BASE.isEmpty()) return   // [VVF 포크] 데이터 서버 미설정이면 보내지 않는다
         val sp = ctx.getSharedPreferences("kimchi_prefs", Context.MODE_PRIVATE)
         val l = runCatching { JSONArray(sp.getString(KEY, "[]")) }.getOrDefault(JSONArray())
         com.kekestudio.kimchi.tools.data.KimchiData.bind(ctx)

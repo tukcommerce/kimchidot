@@ -37,6 +37,7 @@ object KSkillHealth {
 
     /** 하루 한 번(앱 시작 때 뒤에서). 실패하면 전에 받은 값을 그대로 둔다 */
     fun refresh(ctx: Context) {
+        if (KSkillTool.OUR.isEmpty()) return   // [VVF 포크] 중계 서버 미설정이면 묻지 않는다(OFF_DEFAULT 로 가린 채)
         if (System.currentTimeMillis() - sp(ctx).getLong("kskill_off_at", 0L) < 24 * 3600_000L) return
         val body = runCatching {
             OkHttpClient.Builder().callTimeout(10, TimeUnit.SECONDS).build().newCall(Request.Builder().url(KSkillTool.OUR + "/health").build()).execute().use { if (it.isSuccessful) it.body?.string() else null }

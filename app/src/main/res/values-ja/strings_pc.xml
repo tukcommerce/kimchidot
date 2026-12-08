@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PC 웹 화면(gimchi.app/pc) 연결 -->
+<!-- PC 웹 화면(site/ 의 /pc, 주소는 Hosts.SITE) 연결 -->
 <resources>
     <string name="pc_title">PCで使う</string>
-    <string name="pc_lead">PCのブラウザで gimchi.app/pc を開き、画面のQRを読み取ってください。PCから送った頼みごとを、このスマホの Kimchi Dot が行います。</string>
+    <string name="pc_lead">PCのブラウザで管理者から案内されたPC画面のアドレスを開き、画面のQRを読み取ってください。PCから送った頼みごとを、このスマホの Kimchi Dot が行います。</string>
     <string name="pc_scan">QRを読み取る</string>
     <string name="pc_scan_hint">PC画面のQRを画面の中央に合わせてください</string>
     <string name="pc_none">接続したPCはありません</string>

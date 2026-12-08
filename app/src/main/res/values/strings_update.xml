@@ -11,7 +11,7 @@
     <string name="up_download_fail">새 버전을 받지 못했어요. 잠시 뒤 다시 해 주세요</string>
     <string name="up_installing">설치하는 중이에요. 김치닷이 잠깐 닫혀요. 끝나면 알림으로 알려 드려요</string>
     <string name="up_ready">새 버전을 받았어요. 설치를 눌러 주세요</string>
-    <string name="up_install_fail">설치하지 못했어요. gimchi.app/download 에서 다시 받아 주세요</string>
+    <string name="up_install_fail">설치하지 못했어요. 관리자에게 새 설치 파일을 받아 주세요</string>
     <string name="up_row">업데이트 확인</string>
     <string name="up_now">지금 업데이트</string>
     <string name="up_auto">와이파이에서 자동 업데이트</string>

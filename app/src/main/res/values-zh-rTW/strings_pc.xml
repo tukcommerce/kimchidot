@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PC 웹 화면(gimchi.app/pc) 연결 -->
+<!-- PC 웹 화면(site/ 의 /pc, 주소는 Hosts.SITE) 연결 -->
 <resources>
     <string name="pc_title">在電腦上使用</string>
-    <string name="pc_lead">在電腦瀏覽器中開啟 gimchi.app/pc，掃描畫面上的 QR。從電腦送出的請求由這支手機上的 Kimchi Dot 來完成。</string>
+    <string name="pc_lead">在電腦瀏覽器中開啟管理員提供的電腦頁面網址，掃描畫面上的 QR。從電腦送出的請求由這支手機上的 Kimchi Dot 來完成。</string>
     <string name="pc_scan">掃描 QR</string>
     <string name="pc_scan_hint">請把電腦畫面上的 QR 對準畫面中央</string>
     <string name="pc_none">尚未連接電腦</string>

@@ -33,7 +33,8 @@ import javax.crypto.spec.SecretKeySpec
  * - 친구에게 보내는 모든 내용은 ECDH 공유 키 + AES-GCM 으로 암호화 → 중계 서버는 내용을 못 읽는다.
  */
 object Friends {
-    const val BASE = "https://relay.gimchi.app"
+    /** [VVF 포크] 중계 서버 주소는 Hosts.RELAY(local.properties 의 wms.relayUrl, 기본 빈칸 → 친구·PC 기능 꺼짐). 로컬 시험은 wms.relayUrl=http://<PC IP>:8799 */
+    val BASE: String get() = com.kekestudio.kimchi.Hosts.RELAY
     private val http = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build()
     private val JSON = "application/json".toMediaType()
     private fun sp(ctx: Context) = ctx.getSharedPreferences("kimchi_prefs", Context.MODE_PRIVATE)
@@ -119,6 +120,7 @@ object Friends {
     }
 
     internal fun call(ctx: Context, method: String, path: String, body: JSONObject? = null): JSONObject {
+        if (BASE.isEmpty()) error(com.kekestudio.kimchi.Hosts.OFF)
         val raw = body?.toString() ?: ""
         val ts = System.currentTimeMillis().toString()
         val rb = Request.Builder().url(BASE + path)
@@ -286,7 +288,7 @@ object Friends {
     /** WebSocket 연결용 서명된 주소 */
     fun wsRequest(ctx: Context): Request {
         val ts = System.currentTimeMillis().toString()
-        return Request.Builder().url(BASE.replace("https://", "wss://") + "/v1/ws")
+        return Request.Builder().url(BASE.replace("https://", "wss://").replace("http://", "ws://") + "/v1/ws") // 로컬 시험(http 중계)도 되게 ws:// 지원
             .header("x-kimchi-id", myId(ctx)).header("x-kimchi-ts", ts).header("x-kimchi-sig", sign(ctx, "GET", "/v1/ws", ts, "")).build()
     }
     val wsClient: OkHttpClient by lazy { http.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).pingInterval(25, TimeUnit.SECONDS).build() }

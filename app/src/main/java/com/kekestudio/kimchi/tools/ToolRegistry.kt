@@ -139,7 +139,7 @@ object ToolRegistry {
     )
     /** Google Play 스토어판에서 빼는 도구(문자 읽기·보내기, 남의 유튜브 영상 받기). 이유는 docs/store/PLAY-POLICY.md */
     val STORE_OFF = setOf("video_download")
-    private val active: List<AgentTool> = if (com.kekestudio.kimchi.BuildConfig.STORE) all.filter { it.name !in STORE_OFF } else all
+    private val active: List<AgentTool> = all.filter { it.name !in STORE_OFF }   // [VVF 포크] video_download 는 GPL 구현을 뺐으므로 어느 빌드에서도 뺀다
     private val byName = active.associateBy { it.name }
 
     /** 한 번에 보내는 도구는 128개까지(OpenAI 한도). 129개라서 언어에 따라 쓸모없는 하나를 뺀다:

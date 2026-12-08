@@ -3,16 +3,20 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// 김치 공개 데이터 서버 서명 키(local.properties 의 kimchi.dataKey, 없으면 빈칸 → data_lookup 안 됨)
-val kimchiDataKey: String = rootProject.file("local.properties").takeIf { it.exists() }
-    ?.readLines()?.firstOrNull { it.startsWith("kimchi.dataKey=") }?.substringAfter("=")?.trim() ?: ""
+// local.properties 의 값 읽기(없으면 빈칸). 서버 주소·키는 저장소에 넣지 않는다
+fun lp(key: String): String = rootProject.file("local.properties").takeIf { it.exists() }
+    ?.readLines()?.firstOrNull { it.startsWith("$key=") }?.substringAfter("=")?.trim() ?: ""
+// 김치 공개 데이터 서버 서명 키(kimchi.dataKey, 없으면 빈칸 → data_lookup 안 됨)
+val kimchiDataKey: String = lp("kimchi.dataKey")
+// [VVF 포크] 바깥 서버 주소(Hosts.kt). 기본은 전부 빈칸 → 원저자(gimchi.app) 서버로는 아무것도 보내지 않는다. 자체 서버를 세우면 local.properties 에:
+//   wms.relayUrl(relay/ 친구·PC 중계) · wms.kskillUrl(kskill-api/) · wms.dataUrl(data/) · wms.siteUrl(홈페이지·PC 화면·개인정보 처리방침) · wms.supportEmail(문의 메일)
 
 android {
-    namespace = "com.kekestudio.kimchi"
+    namespace = "com.kekestudio.kimchi"   // 코드 패키지는 그대로(파일 500여 개). 설치 이름(applicationId)만 VVF 것으로
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.kekestudio.kimchi"
+        applicationId = "com.visionventory.wmsagent"
         minSdk = 26
         targetSdk = 36
         versionCode = 43
@@ -21,9 +25,12 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         // 김치 공개 데이터 서버 서명 키(kimchi/data, 원본 _secrets/kimchi/data.env). 저장소에 넣지 않고 local.properties 의 kimchi.dataKey 에서
         buildConfigField("String", "DATA_KEY", "\"$kimchiDataKey\"")
+        buildConfigField("String", "RELAY_URL", "\"${lp("wms.relayUrl")}\"")
+        buildConfigField("String", "KSKILL_URL", "\"${lp("wms.kskillUrl")}\"")
+        buildConfigField("String", "DATA_URL", "\"${lp("wms.dataUrl")}\"")
+        buildConfigField("String", "SITE_URL", "\"${lp("wms.siteUrl")}\"")
+        buildConfigField("String", "SUPPORT_EMAIL", "\"${lp("wms.supportEmail")}\"")
     }
-    // 남의 유튜브 영상 받기 스위치(docs/youtube-download.md). 디버그·직접 설치본은 켬, 스토어 빌드는 -Pkimchi.store=true 로 끔
-    val storeBuild = (project.findProperty("kimchi.store") as String?) == "true"
     // Google Play 업로드 키(_secrets/apps/kimchi). 비밀번호는 키체인 kimchi-android-upload → tools/build-store.sh 가 환경변수로 넘김
     val uploadKs = file(System.getenv("KIMCHI_KEYSTORE") ?: "${System.getProperty("user.home")}/Documents/dev/_secrets/apps/kimchi/kimchi-upload.jks")
     val uploadPw = System.getenv("KIMCHI_KEYSTORE_PASSWORD")
@@ -33,13 +40,13 @@ android {
         }
     }
     buildTypes {
-        debug { buildConfigField("boolean", "SELF_UPDATE", "false"); buildConfigField("boolean", "YT_DOWNLOAD", "true"); buildConfigField("boolean", "ACCESS_NOTICE", "false"); buildConfigField("boolean", "STORE", "false"); buildConfigField("boolean", "SMS_NEEDS_ASSISTANT", "false") }
-        release { isMinifyEnabled = false; buildConfigField("boolean", "SELF_UPDATE", "false"); buildConfigField("boolean", "ACCESS_NOTICE", "false"); buildConfigField("boolean", "YT_DOWNLOAD", if (storeBuild) "false" else "true"); buildConfigField("boolean", "STORE", "false"); buildConfigField("boolean", "SMS_NEEDS_ASSISTANT", "false") }
+        debug { buildConfigField("boolean", "SELF_UPDATE", "false"); buildConfigField("boolean", "ACCESS_NOTICE", "false"); buildConfigField("boolean", "STORE", "false"); buildConfigField("boolean", "SMS_NEEDS_ASSISTANT", "false") }
+        release { isMinifyEnabled = false; buildConfigField("boolean", "SELF_UPDATE", "false"); buildConfigField("boolean", "ACCESS_NOTICE", "false"); buildConfigField("boolean", "STORE", "false"); buildConfigField("boolean", "SMS_NEEDS_ASSISTANT", "false") }
         // Google Play 스토어판(docs/store/PLAY-POLICY.md): 문자·마이크 대기·전화 대기·사진 전체 읽기·남의 유튜브 받기 뺌, 시험 통로 없음
         create("store") {
             initWith(getByName("release"))
             isDebuggable = false
-            buildConfigField("boolean", "YT_DOWNLOAD", "false"); buildConfigField("boolean", "STORE", "true")
+            buildConfigField("boolean", "STORE", "true")
             buildConfigField("boolean", "SMS_NEEDS_ASSISTANT", "true")  // Play 문자 권한 정책: 기본 어시스턴트일 때만
             signingConfigs.findByName("upload")?.let { signingConfig = it }
             // 실기 시험용(-Pkimchi.debugSign=true): 디버그 키로 서명해 시험폰의 디버그판 위에 덮어 깐다(로그인·자료 유지). 올리는 파일에는 쓰지 않는다
@@ -55,20 +62,20 @@ android {
             buildConfigField("boolean", "SMS_NEEDS_ASSISTANT", "false")
             matchingFallbacks += listOf("release")
         }
-        // 홈페이지 직접 설치판(tools/build-direct.sh): 원스토어판 + 스스로 새 버전을 받아 설치(SelfUpdate.kt) + 일하는 동안 앞 서비스.
-        // 이 빌드는 Play·원스토어에 올리지 않는다(설치 권한 REQUEST_INSTALL_PACKAGES 가 들어 있다)
+        // 직접 설치판(tools/build-direct.sh): 원스토어판 + 일하는 동안 앞 서비스.
+        // [VVF 포크] 자동 업데이트(SelfUpdate.kt, 원저자 gimchi.app 에서 APK 받기)는 끈다 — 포크가 원본 김치닷으로 덮어써지는 것을 막는다. 설치 파일은 관리자가 직접 배포
         create("direct") {
             initWith(getByName("onestore"))
-            buildConfigField("boolean", "SELF_UPDATE", "true")
+            buildConfigField("boolean", "SELF_UPDATE", "false")
             matchingFallbacks += listOf("release")
         }
     }
-    // 남의 유튜브 받기 진짜 구현(NewPipe, GPL)은 src/full 에만. 스토어판은 src/store 의 빈 껍데기
+    // [VVF 포크] 남의 유튜브 받기(NewPipe, GPLv3)는 뺐다. YtDownload 는 모든 빌드에서 src/main 의 빈 껍데기(enabled=false)
     sourceSets {
         getByName("debug").java.srcDir("src/full/java")
         getByName("release").java.srcDir("src/full/java")
-        getByName("onestore") { java.srcDir("src/store/java"); manifest.srcFile("src/store/AndroidManifest.xml") }   // 스토어판 매니페스트 그대로, .one 용 바로 가기는 src/onestore/res
-        getByName("direct") { java.srcDir("src/store/java"); res.srcDir("src/onestore/res") }   // src/direct 매니페스트 = 스토어판 + 자동 업데이트 권한·앞 서비스
+        getByName("onestore") { manifest.srcFile("src/store/AndroidManifest.xml") }   // 스토어판 매니페스트 그대로, .one 용 바로 가기는 src/onestore/res
+        getByName("direct") { res.srcDir("src/onestore/res") }   // src/direct 매니페스트 = 스토어판 + 앞 서비스
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -108,9 +115,6 @@ dependencies {
     implementation("androidx.media3:media3-muxer:1.4.1")
     implementation("androidx.media3:media3-effect:1.4.1")
     implementation("androidx.media3:media3-common:1.4.1")
-    // ⬇ 유튜브 영상 받기: 폰 안에서 주소만 풀기(GPLv3, docs/youtube-download.md)
-    "debugImplementation"("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
-    "releaseImplementation"("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
     // 시험
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

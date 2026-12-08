@@ -11,7 +11,7 @@
     <string name="up_download_fail">新しいバージョンを受信できませんでした。しばらくしてからもう一度お試しください</string>
     <string name="up_installing">インストールしています。Kimchi Dot が少し閉じます。終わったら通知でお知らせします</string>
     <string name="up_ready">新しいバージョンを受信しました。インストールを押してください</string>
-    <string name="up_install_fail">インストールできませんでした。gimchi.app/download からもう一度受け取ってください</string>
+    <string name="up_install_fail">インストールできませんでした。管理者から新しいインストールファイルを受け取ってください</string>
     <string name="up_row">アップデートを確認</string>
     <string name="up_now">今すぐ更新</string>
     <string name="up_auto">Wi-Fi で自動更新</string>

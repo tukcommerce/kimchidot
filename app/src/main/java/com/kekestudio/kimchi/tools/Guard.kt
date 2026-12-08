@@ -39,7 +39,7 @@ object Guard {
     /** 주소에 값이 실려도 되는 곳(검색·지도·쇼핑·공공). 남의 서버로 값을 넘겨 주지 않는다 */
     private val KNOWN = listOf("naver.com", "naver.me", "google.com", "google.co.kr", "youtube.com", "youtu.be", "kakao.com", "daum.net", "coupang.com", "11st.co.kr",
         "gmarket.co.kr", "auction.co.kr", "ssg.com", "musinsa.com", "danawa.com", "baemin.com", "yogiyo.co.kr", "tmap.co.kr", "korail.com", "letskorail.com", "srail.kr",
-        "gov.kr", "go.kr", "hometax.go.kr", "wikipedia.org", "namu.wiki", "gimchi.app", "notion.so", "instagram.com", "threads.net", "x.com", "facebook.com")
+        "gov.kr", "go.kr", "hometax.go.kr", "wikipedia.org", "namu.wiki", "visionventory.com", "notion.so", "instagram.com", "threads.net", "x.com", "facebook.com")
     /** 계속 남아 뒤에서 되풀이 실행되는 등록 */
     val PERSIST = setOf("schedule_task", "routine_save", "goal_add")
     private val KEEP_WORDS = Regex("매일|매주|매달|매시간|마다|예약|알림|알려 ?줘|반복|루틴|목표|챙겨|지켜|every|daily|weekly|remind|schedule|routine|goal|notify|毎日|毎週|リマインド|予約|每天|每周|每週|提醒|定时|定時", RegexOption.IGNORE_CASE)

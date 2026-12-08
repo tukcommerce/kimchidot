@@ -105,7 +105,7 @@ class MyActivity : AppCompatActivity() {
         row(help, R.drawable.ic5_flag, getString(R.string.m_my_report)) { mail(getString(R.string.m_my_report)) }
         row(help, R.drawable.ic5_chat_text, getString(R.string.m_my_feedback)) { mail(getString(R.string.m_my_feedback)) }
         row(help, R.drawable.ic5_globe, getString(R.string.m_my_sources)) { Sources.show(this) }
-        row(help, R.drawable.ic5_file_text, getString(R.string.m_my_terms)) { runCatching { Browser.openInternal(this, "https://gimchi.app/privacy/") } }
+        if (Hosts.SITE.isNotEmpty()) row(help, R.drawable.ic5_file_text, getString(R.string.m_my_terms)) { runCatching { Browser.openInternal(this, Hosts.SITE + "/privacy/") } }
         box.addView(help, lp(MATCH, WRAP))
 
         val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrDefault("")
@@ -129,6 +129,8 @@ class MyActivity : AppCompatActivity() {
     private fun main(flag: String) { startActivity(Trusted.main(this).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(flag, true)); finish() }
     private fun ask(t: String) { startActivity(Trusted.main(this).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(DoListActivity.EXTRA_ASK, t)); finish() }
     private fun mail(subject: String) = runCatching {
-        startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_EMAIL, arrayOf("support@gimchi.app")).putExtra(Intent.EXTRA_SUBJECT, "[${getString(R.string.app_name)}] $subject"))
+        // [VVF 포크] 문의 메일은 Hosts.SUPPORT_EMAIL(local.properties 의 wms.supportEmail). 비어 있으면 받는 사람 없이 메일 앱만 연다
+        val to = Hosts.SUPPORT_EMAIL.takeIf { it.isNotEmpty() }?.let { arrayOf(it) } ?: emptyArray()
+        startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_EMAIL, to).putExtra(Intent.EXTRA_SUBJECT, "[${getString(R.string.app_name)}] $subject"))
     }
 }

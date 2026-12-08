@@ -66,7 +66,7 @@ class OrderCancelFlowTest {
                 val until = SystemClock.elapsedRealtime() + 40000
                 while (!decided && SystemClock.elapsedRealtime() < until) {
                     val button = instrumentation.uiAutomation.rootInActiveWindow?.findAccessibilityNodeInfosByText(choice)
-                        ?.firstOrNull { it.className == "android.widget.Button" && it.packageName == "com.kekestudio.kimchi" && it.viewIdResourceName?.startsWith("android:id/button") == true }
+                        ?.firstOrNull { it.className == "android.widget.Button" && it.packageName == com.kekestudio.kimchi.BuildConfig.APPLICATION_ID && it.viewIdResourceName?.startsWith("android:id/button") == true }
                     if (button != null) decided = button.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                     else SystemClock.sleep(150)
                 }

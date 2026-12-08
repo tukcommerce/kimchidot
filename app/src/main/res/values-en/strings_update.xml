@@ -11,7 +11,7 @@
     <string name="up_download_fail">Could not download the new version. Please try again later</string>
     <string name="up_installing">Installing. Kimchi Dot will close briefly. You will get a notification when it is done</string>
     <string name="up_ready">The new version is downloaded. Tap Install</string>
-    <string name="up_install_fail">Could not install. Please download again at gimchi.app/download</string>
+    <string name="up_install_fail">Could not install. Please get a new install file from your administrator</string>
     <string name="up_row">Check for updates</string>
     <string name="up_now">Update now</string>
     <string name="up_auto">Auto-update on Wi-Fi</string>

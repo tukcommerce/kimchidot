@@ -308,12 +308,14 @@ class ModalNoteTest {
         assertTrue(n.startsWith("[화면을 가리는 팝업] \"첫 구매 쿠폰을 받으세요\" · 버튼: 쿠폰 받기, 닫기")); assertTrue(n.contains("[팝업 대처]"))
     }
     @Test fun emptyWhenNoModal() { assertEquals("", Browser.modalNote("")); assertEquals("", Browser.modalNote("없음")) }
+    // [VVF 포크] 중계 서버 주소는 Hosts.KSKILL(기본 빈칸). 빈칸이면 k_skill get 자체가 꺼지므로 브라우저 우회 판정도 없다
     @Test fun kakaoPlaceSearchGoesToBrowserButGeocodeStays() {
         val k = com.kekestudio.kimchi.tools.kskill.KSkillTool
-        assertTrue(k.kakaoByBrowser("https://kskill.gimchi.app/v1/kakao-map/search?q=x")!!.contains("map_places"))
-        assertEquals(null, k.kakaoByBrowser("https://kskill.gimchi.app/v1/kakao-local/geocode?query=x"))
-        assertEquals(null, k.kakaoByBrowser("https://kskill.gimchi.app/v1/kakao-mobility/directions?a=1"))
-        assertEquals(null, k.kakaoByBrowser("https://kskill.gimchi.app/v1/fine-dust/report"))
+        if (k.OUR.isEmpty()) { assertEquals(null, k.kakaoByBrowser("https://kskill.example/v1/kakao-map/search?q=x")); return }
+        assertTrue(k.kakaoByBrowser("${k.OUR}/v1/kakao-map/search?q=x")!!.contains("map_places"))
+        assertEquals(null, k.kakaoByBrowser("${k.OUR}/v1/kakao-local/geocode?query=x"))
+        assertEquals(null, k.kakaoByBrowser("${k.OUR}/v1/kakao-mobility/directions?a=1"))
+        assertEquals(null, k.kakaoByBrowser("${k.OUR}/v1/fine-dust/report"))
     }
     @Test fun signsTheEncodedAddress() {
         val k = com.kekestudio.kimchi.tools.kskill.KSkillTool
@@ -321,7 +323,7 @@ class ModalNoteTest {
         assertEquals("/v1/fine-dust/report?x=1", k.signPath("https://kskill.gimchi.app/v1/fine-dust/report?x=1")); assertEquals("/health", k.signPath("https://kskill.gimchi.app/health"))
     }
     @Test fun oldProxyAddressGoesToOurs() =
-        assertEquals("https://kskill.gimchi.app/v1/fine-dust/report?x=1", com.kekestudio.kimchi.tools.kskill.KSkillTool.ours("https://k-skill-proxy.nomadamas.org/v1/fine-dust/report?x=1"))
+        assertEquals(com.kekestudio.kimchi.tools.kskill.KSkillTool.OUR + "/v1/fine-dust/report?x=1", com.kekestudio.kimchi.tools.kskill.KSkillTool.ours("https://k-skill-proxy.nomadamas.org/v1/fine-dust/report?x=1"))
 }
 
 class PolishTest {
