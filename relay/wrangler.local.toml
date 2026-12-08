@@ -1,0 +1,61 @@
+# 로컬 시험 전용 설정 (Claude 가 만든 파일, 저장소 원본 아님 — 지워도 됩니다)
+# wrangler.toml 에서 routes(relay.gimchi.app 커스텀 도메인) 와 account_id 만 뺐습니다.
+# 이유: wrangler dev 가 요청 호스트를 relay.gimchi.app 으로 바꿔 넣어
+#       src/index.js:68 의 HTTPS 강제 리다이렉트가 발동하고 무한 루프가 됩니다.
+
+name = "kimchi-relay"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+# 도메인 연결(relay.gimchi.app)은 사용자 허락 뒤:
+
+[[durable_objects.bindings]]
+name = "USER"
+class_name = "User"
+
+[[durable_objects.bindings]]
+name = "INVITE"
+class_name = "Invite"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["User", "Invite"]
+
+# 관리 화면용 개수(날짜별 가입·메시지 수만)
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Stats"]
+
+# 김치 스킬 마켓(스킬·평가·받은 수)
+[[durable_objects.bindings]]
+name = "MARKET"
+class_name = "Market"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Market"]
+
+# 초대제(초대장·들어온 사람)
+[[durable_objects.bindings]]
+name = "GATE"
+class_name = "Gate"
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["Gate"]
+
+# 요청 수 제한: 일반(아이디당 1분 120번), 가입·초대(1분 10번)
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "LIMIT_STRICT"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }

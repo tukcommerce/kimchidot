@@ -2,7 +2,7 @@
 // 통로는 친구 중계(relay.gimchi.app) 그대로: 열쇠는 이 브라우저 안에서 만들고(꺼낼 수 없게 보관), 내용은 폰과 이 브라우저만 푼다.
 (() => {
 'use strict';
-const RELAY = 'https://relay.gimchi.app';
+const RELAY = 'http://192.168.219.100:8799'; // [로컬시험] 원래 'https://relay.gimchi.app'
 const enc = new TextEncoder(), dec = new TextDecoder();
 const $ = (id) => document.getElementById(id);
 
@@ -213,7 +213,7 @@ async function newInvite() {
   $('qr').textContent = ''; $('qrmsg').textContent = t('making');
   try {
     const r = await call('POST', '/v1/invite', {});
-    const url = `${location.origin}/pc/?c=${r.code}&p=${me.id}`;
+    const url = `kimchidot://pc?c=${r.code}&p=${me.id}`; // [로컬시험] 원래는 `${location.origin}/pc/?c=..&p=..` — 앱 PcLink.parse 는 https://gimchi.app/pc 또는 kimchidot://pc 만 받는다
     const q = qrcode(0, 'M'); q.addData(url); q.make();
     $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
     $('qr').dataset.url = url; $('qrmsg').textContent = '';
@@ -301,7 +301,7 @@ async function connect() {
   if (ws || !me) return;
   try {
     const ts = String(Date.now());
-    const u = `${RELAY.replace('https://', 'wss://')}/v1/ws?id=${me.id}&ts=${ts}&sig=${encodeURIComponent(await sigFor('GET', '/v1/ws', ts, ''))}`;
+    const u = `${RELAY.replace('https://', 'wss://').replace('http://', 'ws://')}/v1/ws?id=${me.id}&ts=${ts}&sig=${encodeURIComponent(await sigFor('GET', '/v1/ws', ts, ''))}`;
     const s = new WebSocket(u); ws = s;
     s.onopen = async () => { wsUp = true; backoff = 1500; lastPong = Date.now(); paintState(); await drain(); hello(); };
     s.onmessage = async (ev) => { let m; try { m = JSON.parse(ev.data); } catch { return; } if (m.type === 'pong') { lastPong = Date.now(); return; } if (m.type) return; await onRelay(m); if (m.n) call('POST', '/v1/ack', { upto: m.n }).catch(() => {}); };

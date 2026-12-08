@@ -65,7 +65,8 @@ function sameText(a, b) { a = String(a); b = String(b); let x = a.length ^ b.len
 export default {
   async fetch(req, env) {
     // 암호화 없는 http 로 들어오면 https 로 보낸다(2026-11-27 보안 점검). 로컬 개발은 그대로
-    { const u0 = new URL(req.url); if (u0.protocol === "http:" && u0.hostname !== "localhost" && u0.hostname !== "127.0.0.1") { u0.protocol = "https:"; return new Response(null, { status: 301, headers: { Location: u0.toString(), "Strict-Transport-Security": "max-age=15552000" } }); } }
+    // [로컬시험] 사설망(RFC1918) 주소도 예외에 추가 (원래는 localhost·127.0.0.1 만)
+    { const u0 = new URL(req.url); if (u0.protocol === "http:" && u0.hostname !== "localhost" && u0.hostname !== "127.0.0.1" && !/^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u0.hostname)) { u0.protocol = "https:"; return new Response(null, { status: 301, headers: { Location: u0.toString(), "Strict-Transport-Security": "max-age=15552000" } }); } }
     const origin = req.headers.get("origin") || "";
     const web = WEB_ORIGIN.test(origin);
     if (req.method === "OPTIONS") return new Response(null, { status: web ? 204 : 403, headers: web ? cors(origin) : {} });

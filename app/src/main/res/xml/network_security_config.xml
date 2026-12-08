@@ -6,4 +6,8 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">11st.co.kr</domain>
     </domain-config>
+    <!-- [로컬시험] 개발용 로컬 relay. 원래 없던 항목 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.219.100</domain>
+    </domain-config>
 </network-security-config>
