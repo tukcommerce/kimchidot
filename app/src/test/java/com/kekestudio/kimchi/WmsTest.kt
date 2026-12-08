@@ -27,7 +27,7 @@ class WmsTest {
         assertEquals("(결과 없음)", WmsApi.render("""{"ok":true,"data":[]}""", 200))
         assertEquals("(결과 없음)", WmsApi.render("""{"ok":true}""", 200))
         assertEquals("오류(HTTP 403): 다른 창고 자원", WmsApi.render("""{"ok":false,"error":"다른 창고 자원"}""", 403))
-        assertEquals("오류(HTTP 404): 없는 SKU", WmsApi.render("""{"ok":false,"error":{"code":"NOT_FOUND","message":"없는 SKU"}}""", 404))
+        assertEquals("오류(HTTP 404 NOT_FOUND): 없는 SKU", WmsApi.render("""{"ok":false,"error":{"code":"NOT_FOUND","message":"없는 SKU"}}""", 404))
         assertTrue(WmsApi.render("<html>Bad Gateway</html>", 502).startsWith("HTTP 502: <html>"))
         assertTrue(WmsApi.render("""{"ok":true,"data":{"big":"${"x".repeat(9000)}"}}""", 200).endsWith("다시 조회할 것)"))
     }
@@ -49,8 +49,8 @@ class WmsTest {
     }
 
     @Test fun kindQueryUsesDefaults() {
-        assertEquals(mapOf("assignee" to "me"), WmsLookupTool.query("picks", JSONObject()))
-        assertEquals(mapOf("assignee" to "all"), WmsLookupTool.query("picks", JSONObject().put("assignee", "all")))
+        assertEquals(mapOf("assignee" to "me", "status" to ""), WmsLookupTool.query("picks", JSONObject()))   // 서버는 assignee=me 만 받는다
+        assertEquals(mapOf("assignee" to "me", "status" to "picking"), WmsLookupTool.query("picks", JSONObject().put("assignee", "all").put("status", "picking")))   // AI 가 all 을 넣어도 me
         assertEquals(mapOf("status" to "pending", "date" to "2026-12-09"), WmsLookupTool.query("asns", JSONObject().put("date", "2026-12-09")))
         assertEquals(mapOf("unread" to "1"), WmsLookupTool.query("alerts", JSONObject()))
         assertEquals(emptyMap<String, String>(), WmsLookupTool.query("me", JSONObject()))
@@ -62,7 +62,7 @@ class WmsTest {
         val t = WmsLookupTool(); val sch = t.schema()
         assertEquals("wms_lookup", sch.getString("name"))
         val p = sch.getJSONObject("parameters")
-        assertEquals(setOf("kind", "sku", "location", "q", "status", "date", "assignee", "unread"), p.getJSONObject("properties").keys().asSequence().toSet())
+        assertEquals(setOf("kind", "sku", "location", "q", "status", "date", "unread"), p.getJSONObject("properties").keys().asSequence().toSet())
         assertEquals("kind", p.getJSONArray("required").getString(0))
         assertEquals("📦 재고 A-03", t.label(JSONObject().put("kind", "stock").put("location", "A-03")))
         assertEquals("🏭 창고 조회", t.label(JSONObject()))

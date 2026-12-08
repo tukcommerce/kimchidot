@@ -59,7 +59,8 @@ object WmsApi {
         }
         val e = o.opt("error")
         val why = when (e) { is JSONObject -> e.optString("message").ifEmpty { e.toString() }; null -> "알 수 없음"; else -> e.toString() }
-        return "오류(HTTP $code): $why"
+        val name = (e as? JSONObject)?.optString("code").orEmpty()   // 서버 오류 코드표(agent-api.md)를 AI 가 보게
+        return "오류(HTTP $code" + (if (name.isNotEmpty()) " $name" else "") + "): $why"
     }
 
     private fun clip(s: String) = if (s.length <= MAX) s else s.take(MAX) + "\n…(뒤는 생략, 조건을 좁혀 다시 조회할 것)"
@@ -116,8 +117,8 @@ object WmsApi {
     private fun store(ctx: Context, data: JSONObject) {
         ctx.wmsAccessToken = data.optString("access_token")
         data.optString("refresh_token").takeIf { it.isNotEmpty() }?.let { ctx.wmsRefreshToken = it }
-        val sec = data.optLong("expires_in", 3600L)
-        ctx.wmsExpiresAt = System.currentTimeMillis() + sec * 1000
+        // 서버가 expires_at(unix 초)을 주면 그걸, 없으면 expires_in 으로 셈한다
+        ctx.wmsExpiresAt = data.optLong("expires_at", 0L).takeIf { it > 0 }?.times(1000) ?: (System.currentTimeMillis() + data.optLong("expires_in", 3600L) * 1000)
         data.optJSONObject("user")?.let { ctx.wmsUserJson = it.toString() }
     }
 

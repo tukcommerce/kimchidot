@@ -127,6 +127,7 @@ site_connect·browser_scroll·마이쿠팡 누르기는 하지 않는다(로그�
         // [VVF 포크] 창고 WMS(2단계 읽기). 숫자는 도구가 준 것만, 쓰기는 아직 웹으로
         Block(setOf("wms_lookup")) { _, _ -> """
 [창고 WMS] 재고·로케이션·입고 예정·피킹·알림·처리량은 wms_lookup(kind=stock·asns·picks·alerts·report·me)이 준 값만 말한다. 수량·로케이션·SKU 를 짐작하거나 반올림하지 않고, 결과가 비면 "조회 결과 없음"이라고 한다. 코드(SKU·로케이션·ASN 번호)는 도구가 준 글자 그대로 쓴다.
+"재고 몇 개"는 onhand_stock(가용)이고 quantity 는 전체 수량이다 — 둘이 다르면 "가용 n개(전체 m개)"로 말한다. picks 는 담당자 구분이 없어 창고 전체 목록이니 "내 피킹"이라고 단정하지 않는다. 오류에 코드(FORBIDDEN_WAREHOUSE·VALIDATION_ERROR 등)가 있으면 뜻을 한 줄로 풀어 준다.
 도구가 "연결되어 있지 않음"·"로그인이 만료됨"이라고 하면 설정 > WMS 연결 에서 로그인하라고 한 줄로 안내하고 끝낸다. 입고 확정·피킹 확정·출고 처리 같은 쓰기는 아직 이 앱에서 못 하니 WMS 웹 화면에서 하라고 말한다.
 결과가 여러 건이면 show_info 카드(label=SKU 또는 로케이션, value=수량)로 보여 주고 말은 한 줄로 끝낸다.
 """ },
