@@ -136,8 +136,8 @@ object ToolRegistry {
         com.kekestudio.kimchi.tools.tax.HometaxTool(),
         com.kekestudio.kimchi.tools.data.DataLookupTool(),
         com.kekestudio.kimchi.tools.idol.IdolInfoTool(),
-        // [VVF 포크] 창고 WMS 조회(2단계, 도구 하나에 kind). 쓰기(입고·피킹·출고 확정)는 3단계 wms_action. 도구 수 128 한도 주의(ToolSchemaTest)
-        com.kekestudio.kimchi.tools.wms.WmsLookupTool(),
+        // [VVF 포크] 창고 WMS 도구 하나(op 로 조회·쓰기). 도구 수 128 한도 주의(ToolSchemaTest)
+        com.kekestudio.kimchi.tools.wms.WmsTool(),
     )
     /** Google Play 스토어판에서 빼는 도구(문자 읽기·보내기, 남의 유튜브 영상 받기). 이유는 docs/store/PLAY-POLICY.md */
     val STORE_OFF = setOf("video_download")

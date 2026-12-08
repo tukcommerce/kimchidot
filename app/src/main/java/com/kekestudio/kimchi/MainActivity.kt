@@ -1291,7 +1291,8 @@ class MainActivity : AppCompatActivity(), com.kekestudio.kimchi.cards.CardHost {
             com.kekestudio.kimchi.cards.DeliveriesCard(h), com.kekestudio.kimchi.cards.InfoCard(h),
             com.kekestudio.kimchi.cards.PlacesCard(h), com.kekestudio.kimchi.cards.MapCard(h), com.kekestudio.kimchi.cards.PlaneCard(h), com.kekestudio.kimchi.cards.RouteCard(h),
             com.kekestudio.kimchi.cards.FilesCard(h), com.kekestudio.kimchi.cards.DraftCard(h), com.kekestudio.kimchi.cards.ReportCard(h),
-            com.kekestudio.kimchi.cards.MoviesCard(h), com.kekestudio.kimchi.cards.GuideSuggestCard(h), com.kekestudio.kimchi.cards.ConnectCard(h), com.kekestudio.kimchi.cards.ChoicesCard(h), com.kekestudio.kimchi.cards.IdolCard(h))
+            com.kekestudio.kimchi.cards.MoviesCard(h), com.kekestudio.kimchi.cards.GuideSuggestCard(h), com.kekestudio.kimchi.cards.ConnectCard(h), com.kekestudio.kimchi.cards.ChoicesCard(h), com.kekestudio.kimchi.cards.IdolCard(h),
+            com.kekestudio.kimchi.cards.WmsCard(h))   // [VVF 포크] 창고 쓰기 승인 카드
             .associateBy { it.type } + ("mails" to com.kekestudio.kimchi.cards.LinksCard(h))
     }
 

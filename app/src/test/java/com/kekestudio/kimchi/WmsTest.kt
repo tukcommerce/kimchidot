@@ -3,7 +3,7 @@ package com.kekestudio.kimchi
 import com.kekestudio.kimchi.tools.ToolRegistry
 import com.kekestudio.kimchi.tools.ToolRouter
 import com.kekestudio.kimchi.tools.wms.WmsApi
-import com.kekestudio.kimchi.tools.wms.WmsLookupTool
+import com.kekestudio.kimchi.tools.wms.WmsTool
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -41,30 +41,30 @@ class WmsTest {
     }
 
     @Test fun registeredAndRoutedByWarehouseWords() {
-        assertTrue(ToolRegistry.names.contains("wms_lookup"))
-        assertTrue(ToolRouter.pick("SKU 1234 재고 몇 개야", "", ToolRegistry.names).contains("wms_lookup"))
-        assertTrue(ToolRouter.pick("A-03 선반에 뭐 있어", "", ToolRegistry.names).contains("wms_lookup"))
-        assertTrue(ToolRouter.pick("오늘 입고 예정 뭐야", "", ToolRegistry.names).contains("wms_lookup"))
-        assertFalse(ToolRouter.pick("내일 날씨 어때", "", ToolRegistry.names).contains("wms_lookup"))
+        assertTrue(ToolRegistry.names.contains("wms"))
+        assertTrue(ToolRouter.pick("SKU 1234 재고 몇 개야", "", ToolRegistry.names).contains("wms"))
+        assertTrue(ToolRouter.pick("A-03 선반에 뭐 있어", "", ToolRegistry.names).contains("wms"))
+        assertTrue(ToolRouter.pick("오늘 입고 예정 뭐야", "", ToolRegistry.names).contains("wms"))
+        assertFalse(ToolRouter.pick("내일 날씨 어때", "", ToolRegistry.names).contains("wms"))
     }
 
     @Test fun kindQueryUsesDefaults() {
-        assertEquals(mapOf("assignee" to "me", "status" to ""), WmsLookupTool.query("picks", JSONObject()))   // 서버는 assignee=me 만 받는다
-        assertEquals(mapOf("assignee" to "me", "status" to "picking"), WmsLookupTool.query("picks", JSONObject().put("assignee", "all").put("status", "picking")))   // AI 가 all 을 넣어도 me
-        assertEquals(mapOf("status" to "pending", "date" to "2026-12-09"), WmsLookupTool.query("asns", JSONObject().put("date", "2026-12-09")))
-        assertEquals(mapOf("unread" to "1"), WmsLookupTool.query("alerts", JSONObject()))
-        assertEquals(emptyMap<String, String>(), WmsLookupTool.query("me", JSONObject()))
-        assertNull(WmsLookupTool.query("nope", JSONObject()))
-        assertEquals("notifications", WmsLookupTool.KINDS["alerts"]!!.path)   // 서버 경로는 /api/agent/notifications
+        assertEquals(mapOf("assignee" to "me", "status" to ""), WmsTool.query("picks", JSONObject()))   // 서버는 assignee=me 만 받는다
+        assertEquals(mapOf("assignee" to "me", "status" to "picking"), WmsTool.query("picks", JSONObject().put("assignee", "all").put("status", "picking")))   // AI 가 all 을 넣어도 me
+        assertEquals(mapOf("status" to "pending", "date" to "2026-12-09"), WmsTool.query("asns", JSONObject().put("date", "2026-12-09")))
+        assertEquals(mapOf("unread" to "1"), WmsTool.query("alerts", JSONObject()))
+        assertEquals(emptyMap<String, String>(), WmsTool.query("me", JSONObject()))
+        assertNull(WmsTool.query("nope", JSONObject()))
+        assertEquals("notifications", WmsTool.KINDS["alerts"]!!.path)   // 서버 경로는 /api/agent/notifications
     }
 
     @Test fun schemaAndLabel() {
-        val t = WmsLookupTool(); val sch = t.schema()
-        assertEquals("wms_lookup", sch.getString("name"))
+        val t = WmsTool(); val sch = t.schema()
+        assertEquals("wms", sch.getString("name"))
         val p = sch.getJSONObject("parameters")
-        assertEquals(setOf("kind", "sku", "location", "q", "status", "date", "unread"), p.getJSONObject("properties").keys().asSequence().toSet())
-        assertEquals("kind", p.getJSONArray("required").getString(0))
-        assertEquals("📦 재고 A-03", t.label(JSONObject().put("kind", "stock").put("location", "A-03")))
+        assertTrue(p.getJSONObject("properties").keys().asSequence().toSet().containsAll(setOf("op", "sku", "location", "q", "status", "date", "unread", "asn_item_id", "order_item_id", "order_id", "qty", "mode", "remaining", "lot", "expiry", "tracking", "product_name", "code")))
+        assertEquals("op", p.getJSONArray("required").getString(0))
+        assertEquals("📦 재고 A-03", t.label(JSONObject().put("op", "stock").put("location", "A-03")))
         assertEquals("🏭 창고 조회", t.label(JSONObject()))
     }
 }

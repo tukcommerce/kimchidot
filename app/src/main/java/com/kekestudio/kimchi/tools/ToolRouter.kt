@@ -49,7 +49,7 @@ object ToolRouter {
         Regex("스킬|마켓|방금 한|이대로|다음에도|미니\\s*앱|앱.{0,6}만들|만들어.{0,8}앱|트래커|대시보드|체크리스트 ?앱|mini.?app|make.{0,12}app|小程序|迷你应用|迷你應用|ミニアプリ", RegexOption.IGNORE_CASE) to setOf("skill"),
         // [VVF 포크] 창고 WMS: 재고·로케이션·입고·피킹·출고·처리량
         Regex("재고|로케이션|선반|입고|출고|피킹|패킹|포장|송장|창고|\\bSKU\\b|\\bASN\\b|로트|유통기한|처리량|작업 ?지시|inventory|stock|warehouse|receiv|pick|ship", RegexOption.IGNORE_CASE) to
-            setOf("wms_lookup"),
+            setOf("wms"),
         Regex("ログイン|パスワード|登入|登录|password|log ?in|연결|로그인|계정|탈퇴|비밀번호", RegexOption.IGNORE_CASE) to setOf("site_connect"),
         Regex("기억|내 ?취향|좋아하|싫어하|알레르기", RegexOption.IGNORE_CASE) to setOf("taste_note"),
     )
